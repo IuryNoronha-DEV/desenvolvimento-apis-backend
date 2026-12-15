@@ -6,11 +6,9 @@ import br.com.techx.aula_sb.dto.AlunoResponse;
 import br.com.techx.aula_sb.model.Aluno;
 import br.com.techx.aula_sb.repository.AlunoRepository;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
-
-import java.util.ArrayList;
-import java.util.List;
-import java.util.Optional;
 
 @Service
 public class AlunoService {
@@ -18,15 +16,21 @@ public class AlunoService {
     @Autowired
     private AlunoRepository alunoRepository;
 
-    public List<AlunoResponse> findAll() {
-        List<Aluno> alunos = alunoRepository.findAll();
-        List<AlunoResponse> respostas = new ArrayList<>();
 
-        for (Aluno aluno : alunos) {
-            respostas.add(toResponse(aluno));
-        }
+    public Page<AlunoResponse> findAll(
+            String nome,
+            Integer minAge,
+            Integer maxAge,
+            Pageable pageable) {
 
-        return respostas;
+        Page<Aluno> alunos = alunoRepository.buscarComFiltros(
+                nome == null ? "" : nome,
+                minAge,
+                maxAge,
+                pageable
+        );
+
+        return alunos.map(this::toResponse);
     }
 
     public AlunoResponse create(AlunoRequest request) {
@@ -39,15 +43,11 @@ public class AlunoService {
         return toResponse(salvo);
     }
 
-    public Optional<AlunoResponse> findById(Long id) {
-        Optional<Aluno> optional = alunoRepository.findById(id);
+    public AlunoResponse findById(Long id) {
+        Aluno aluno = alunoRepository.findById(id)
+                .orElseThrow(() -> new RuntimeException("Aluno não encontrado"));
 
-        if (optional.isPresent()) {
-            Aluno aluno = optional.get();
-            return Optional.of(toResponse(aluno));
-        } else {
-            return Optional.empty();
-        }
+        return toResponse(aluno);
     }
 
     public void update(Long id, AlunoRequest request) {
