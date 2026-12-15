@@ -134,3 +134,56 @@ Isso evita tratamentos improvisados para cada situação e torna a integração 
 
 **Atividade:** Desenvolvimento de APIs — Semana 05  
 **Tema:** Validação de dados, tratamento global de exceções e padronização de mensagens de erro.
+
+## Semana 06 – Paginação, Filtros e Ordenação
+
+### Funcionalidades implementadas
+
+A API de alunos foi atualizada para oferecer recursos de paginação, ordenação e filtragem de dados.
+
+- **Paginação:** utilização dos parâmetros `page` e `limit` para controlar a quantidade de registros retornados.
+- **Limite de registros:** o parâmetro `limit` possui valor máximo de 100 registros.
+- **Ordenação:** permite ordenar os resultados por `id`, `nome`, `idade` ou `ra`, utilizando `sort` e `order`.
+- **Filtro por nome:** permite localizar alunos pelo nome.
+- **Filtros por idade:** permite definir idade mínima (`minAge`) e máxima (`maxAge`).
+- **Metadados:** a resposta apresenta total de registros, quantidade por página, página atual e total de páginas.
+- **HATEOAS:** disponibiliza links para primeira, última, próxima e página anterior.
+
+### Exemplos de requisições
+
+```http
+GET /alunos?page=0&limit=10
+GET /alunos?sort=nome&order=desc
+GET /alunos?nome=João
+GET /alunos?minAge=20&maxAge=22
+GET /alunos?page=0&limit=2&sort=nome&order=asc
+```
+
+### Estrutura da resposta
+
+A API retorna os registros dentro de `data` e as informações de navegação dentro de `meta`.
+
+```json
+{
+  "data": [],
+  "meta": {
+    "totalItems": 3,
+    "itemsPerPage": 2,
+    "currentPage": 0,
+    "totalPages": 2,
+    "first": "/alunos?page=0&limit=2",
+    "prev": null,
+    "next": "/alunos?page=1&limit=2",
+    "last": "/alunos?page=1&limit=2"
+  }
+}
+```
+
+### Reflexão
+
+Retornar todos os registros do banco de dados de uma só vez pode consumir muita memória, sobrecarregar o servidor e aumentar o tráfego de rede, podendo causar lentidão ou até indisponibilidade da aplicação.
+
+A paginação permite retornar apenas uma parte dos dados por requisição, melhorando o desempenho e a escalabilidade.
+
+Os metadados padronizados facilitam o trabalho do desenvolvedor frontend, pois permitem construir componentes de paginação genéricos, identificar a página atual e navegar entre os resultados sem precisar calcular manualmente todas as informações.
+
