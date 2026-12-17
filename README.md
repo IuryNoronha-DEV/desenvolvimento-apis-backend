@@ -1,26 +1,40 @@
-# API de Gerenciamento de Alunos — Semana 05
+# API de Gerenciamento de Alunos — Semanas 05, 06 e 07
 
-Projeto acadêmico desenvolvido em Java com Spring Boot para gerenciamento de alunos, dando continuidade às atividades de Desenvolvimento de APIs.
+Projeto acadêmico desenvolvido em Java com Spring Boot para gerenciamento de alunos, evoluindo com recursos de validação, tratamento de exceções, paginação, autenticação JWT e controle de acesso por perfil.
 
 ## Tecnologias utilizadas
 
 - Java 21
 - Spring Boot
 - Spring Data JPA
+- Spring Security
 - PostgreSQL
 - Maven
 - Jakarta Bean Validation
 - Lombok
+- JWT (JSON Web Token)
+- JJWT
+- BCrypt
+- Springdoc OpenAPI / Swagger
 
 ## Funcionalidades
 
-- Cadastro de alunos.
-- Consulta de alunos.
-- Atualização e exclusão de alunos.
+- Cadastro, consulta, atualização e exclusão de alunos.
 - Validação dos dados recebidos pela API.
 - Tratamento global de exceções.
 - Padronização das respostas de erro em JSON.
 - Exceções personalizadas para regras de negócio.
+- Paginação, filtros e ordenação de resultados.
+- Metadados e links de navegação (HATEOAS).
+- Cadastro e autenticação de usuários.
+- Geração e validação de tokens JWT.
+- Criptografia de senhas com BCrypt.
+- Controle de acesso baseado em perfis: COMUM e ADMIN.
+- Documentação da API com Swagger.
+
+---
+
+# Semana 05 — Validação e Tratamento de Erros
 
 ## Validação de dados
 
@@ -53,6 +67,8 @@ As respostas de erro seguem um padrão JSON contendo:
 |---|---|
 | 201 | Cadastro realizado com sucesso |
 | 400 | Dados inválidos ou JSON malformado |
+| 401 | Falha de autenticação |
+| 403 | Acesso negado por falta de permissão |
 | 404 | Recurso ou rota não encontrada |
 | 409 | Conflito por RA duplicado |
 | 500 | Erro interno do servidor |
@@ -62,55 +78,6 @@ As respostas de erro seguem um padrão JSON contendo:
 A aplicação possui exceções específicas para tratar regras de negócio, permitindo identificar situações como tentativas de cadastro de alunos com RA já existente.
 
 Essas exceções são capturadas pelo tratamento global e retornam o código HTTP correspondente.
-
-## Configuração e execução
-
-### Pré-requisitos
-
-- Java 21 ou superior.
-- PostgreSQL instalado.
-- Maven.
-
-### Banco de dados
-
-Crie um banco de dados chamado `aula-sb` no PostgreSQL.
-
-Configure as credenciais por meio de variáveis de ambiente.
-
-No arquivo `application.properties`, a senha é definida por:
-
-```properties
-spring.datasource.url=jdbc:postgresql://localhost:5432/aula-sb
-spring.datasource.username=postgres
-spring.datasource.password=${DB_PASSWORD}
-```
-
-Configure a variável de ambiente `DB_PASSWORD` com a senha do seu PostgreSQL.
-
-**Importante:** não compartilhe senhas ou credenciais de acesso no repositório.
-
-### Executar a aplicação
-
-No Windows, utilize o terminal na pasta do projeto:
-
-```bash
-mvnw.cmd spring-boot:run
-```
-
-A API ficará disponível em:
-
-`http://localhost:8080`
-
-## Testes da API
-
-Os testes foram realizados utilizando o Postman, verificando cenários de sucesso e falha, incluindo:
-
-- Cadastro de aluno com dados válidos.
-- Envio de campos inválidos.
-- Tentativa de cadastro com RA duplicado.
-- Envio de JSON malformado.
-- Consulta de recursos inexistentes.
-- Tratamento de erros da aplicação.
 
 ## Reflexão
 
@@ -132,12 +99,9 @@ Isso evita tratamentos improvisados para cada situação e torna a integração 
 
 ---
 
-**Atividade:** Desenvolvimento de APIs — Semana 05  
-**Tema:** Validação de dados, tratamento global de exceções e padronização de mensagens de erro.
+# Semana 06 — Paginação, Filtros e Ordenação
 
-## Semana 06 – Paginação, Filtros e Ordenação
-
-### Funcionalidades implementadas
+## Funcionalidades implementadas
 
 A API de alunos foi atualizada para oferecer recursos de paginação, ordenação e filtragem de dados.
 
@@ -149,7 +113,7 @@ A API de alunos foi atualizada para oferecer recursos de paginação, ordenaçã
 - **Metadados:** a resposta apresenta total de registros, quantidade por página, página atual e total de páginas.
 - **HATEOAS:** disponibiliza links para primeira, última, próxima e página anterior.
 
-### Exemplos de requisições
+## Exemplos de requisições
 
 ```http
 GET /alunos?page=0&limit=10
@@ -159,7 +123,7 @@ GET /alunos?minAge=20&maxAge=22
 GET /alunos?page=0&limit=2&sort=nome&order=asc
 ```
 
-### Estrutura da resposta
+## Estrutura da resposta
 
 A API retorna os registros dentro de `data` e as informações de navegação dentro de `meta`.
 
@@ -179,7 +143,7 @@ A API retorna os registros dentro de `data` e as informações de navegação de
 }
 ```
 
-### Reflexão
+## Reflexão
 
 Retornar todos os registros do banco de dados de uma só vez pode consumir muita memória, sobrecarregar o servidor e aumentar o tráfego de rede, podendo causar lentidão ou até indisponibilidade da aplicação.
 
@@ -187,3 +151,301 @@ A paginação permite retornar apenas uma parte dos dados por requisição, melh
 
 Os metadados padronizados facilitam o trabalho do desenvolvedor frontend, pois permitem construir componentes de paginação genéricos, identificar a página atual e navegar entre os resultados sem precisar calcular manualmente todas as informações.
 
+---
+
+# Semana 07 — Autenticação JWT e Controle de Acesso
+
+## Funcionalidades implementadas
+
+A API recebeu uma camada de segurança utilizando Spring Security e JSON Web Token (JWT).
+
+As funcionalidades implementadas incluem:
+
+- Cadastro de usuários por meio do endpoint `/register`.
+- Validação de credenciais por meio do endpoint `/login`.
+- Criptografia das senhas com BCrypt antes de armazená-las no banco de dados.
+- Geração de tokens JWT após autenticação bem-sucedida.
+- Validação dos tokens nas requisições protegidas.
+- Identificação do usuário e de seu perfil por meio das informações do JWT.
+- Controle de acesso baseado em dois perfis: `COMUM` e `ADMIN`.
+- Proteção contra operações não autorizadas.
+- Documentação dos endpoints com Swagger e suporte à autenticação Bearer.
+
+## Cadastro e autenticação
+
+O cadastro de novos usuários é realizado pelo endpoint `POST /register`.
+
+Os usuários cadastrados recebem inicialmente o perfil `COMUM`. A senha é processada utilizando BCrypt, e somente o hash é armazenado no banco de dados.
+
+O login é realizado pelo endpoint `POST /login`. Após verificar o e-mail e a senha informados, a aplicação gera um token JWT contendo o identificador do usuário e seu perfil.
+
+O token possui validade de 24 horas e deve ser enviado no cabeçalho `Authorization` das requisições protegidas, utilizando o formato:
+
+```http
+Authorization: Bearer <token>
+```
+
+## Controle de acesso por perfil
+
+A aplicação utiliza dois níveis de permissão:
+
+| Perfil | Permissões |
+|---|---|
+| COMUM | Pode acessar os recursos que exigem autenticação, respeitando as restrições de autorização. |
+| ADMIN | Possui permissão administrativa para excluir usuários. |
+
+O Spring Security utiliza o perfil presente no token JWT para verificar se o usuário pode executar determinada operação.
+
+O endpoint `DELETE /usuarios/{id}` é restrito ao perfil `ADMIN`. Caso um usuário autenticado com perfil `COMUM` tente executar essa operação, a API retorna `403 Forbidden`.
+
+## Endpoints de autenticação e usuários
+
+| Método | Endpoint | Acesso | Descrição |
+|---|---|---|---|
+| POST | `/register` | Público | Cadastra um novo usuário |
+| POST | `/login` | Público | Autentica o usuário e gera um JWT |
+| GET | `/perfil` | Autenticado | Retorna o identificador e o perfil do usuário autenticado |
+| DELETE | `/usuarios/{id}` | ADMIN | Exclui um usuário pelo identificador |
+
+As demais rotas não liberadas explicitamente na configuração de segurança exigem autenticação por JWT.
+
+## Segurança das senhas
+
+As senhas não são armazenadas em texto puro. A aplicação utiliza BCrypt para gerar hashes antes da persistência.
+
+O BCrypt é um algoritmo de hash de senhas que utiliza salt e um custo computacional configurável, dificultando ataques de tentativa e erro.
+
+A autenticação compara a senha informada com o hash armazenado, sem precisar recuperar a senha original.
+
+## Documentação com Swagger
+
+Foi utilizada a biblioteca Springdoc OpenAPI para disponibilizar a documentação interativa dos endpoints.
+
+A documentação permite visualizar as rotas, métodos HTTP, parâmetros e operações disponíveis, além de executar requisições diretamente pela interface.
+
+O esquema de segurança Bearer JWT foi configurado para permitir a utilização de tokens nos testes dos endpoints protegidos.
+
+**Acesso à documentação:**
+
+`http://localhost:8080/swagger-ui/index.html`
+
+**Especificação OpenAPI:**
+
+`http://localhost:8080/v3/api-docs`
+
+## Reflexão
+
+### 1. Por que armazenar senhas em texto puro ou utilizando criptografia reversível é uma prática insegura?
+
+Armazenar senhas em texto puro permite que qualquer pessoa que consiga acessar indevidamente o banco de dados visualize diretamente as credenciais dos usuários.
+
+A utilização de criptografia reversível também apresenta riscos, pois, caso a chave utilizada seja comprometida, as senhas originais poderão ser recuperadas.
+
+Por isso, a aplicação utiliza BCrypt, que realiza o hash das senhas. Esse processo não foi projetado para ser revertido: durante o login, a senha informada é comparada com o hash armazenado.
+
+Dessa maneira, mesmo que o banco de dados seja comprometido, as senhas não estarão disponíveis diretamente para quem obteve acesso aos registros.
+
+### 2. Como a documentação com Swagger melhora a segurança e a agilidade da equipe?
+
+O Swagger facilita a comunicação entre os desenvolvedores, apresentando de forma organizada os endpoints, os parâmetros necessários, os modelos de dados e as respostas da API.
+
+A documentação interativa também permite testar as operações diretamente, reduzindo o tempo gasto com configurações manuais e facilitando a identificação de problemas durante a integração.
+
+Em relação à segurança, o Swagger permite documentar os requisitos de autenticação, como o uso de Bearer JWT, deixando claro quais operações precisam de credenciais.
+
+Entretanto, a documentação não substitui os mecanismos de segurança do backend. A autenticação e a autorização continuam sendo aplicadas pelo Spring Security.
+
+---
+
+# Diagramas
+
+## 1. Diagrama de casos de uso
+
+O diagrama apresenta as principais interações dos usuários com a API e diferencia as permissões dos perfis COMUM e ADMIN.
+
+```mermaid
+flowchart TD
+    COMUM([Usuário COMUM])
+    ADMIN([Usuário ADMIN])
+
+    CAD[Realizar cadastro]
+    LOGIN[Realizar login]
+    PERFIL[Consultar perfil]
+    ALUNOS[Consultar e gerenciar alunos]
+    EXCLUIR[Excluir usuários]
+
+    COMUM --> CAD
+    COMUM --> LOGIN
+    COMUM --> PERFIL
+    COMUM --> ALUNOS
+
+    ADMIN --> LOGIN
+    ADMIN --> PERFIL
+    ADMIN --> ALUNOS
+    ADMIN --> EXCLUIR
+```
+
+## 2. Diagrama de classes
+
+Representação simplificada das principais classes envolvidas no processo de autenticação e autorização.
+
+```mermaid
+classDiagram
+    class Usuario {
+        Long id
+        String nome
+        String email
+        String senha
+        String perfil
+    }
+
+    class UsuarioRepository {
+        findByEmail()
+        existsByEmail()
+    }
+
+    class UsuarioService {
+        registrar()
+        login()
+        excluir()
+    }
+
+    class JwtService {
+        gerarToken()
+        validarToken()
+    }
+
+    class JwtAuthenticationFilter {
+        doFilterInternal()
+    }
+
+    class UsuarioController {
+        registrar()
+        login()
+        perfil()
+        excluir()
+    }
+
+    UsuarioController --> UsuarioService
+    UsuarioService --> UsuarioRepository
+    UsuarioService --> JwtService
+    JwtAuthenticationFilter --> JwtService
+    UsuarioRepository --> Usuario
+```
+
+## 3. Diagrama de atividade — autenticação
+
+O fluxo apresenta as etapas realizadas durante o login, desde o recebimento das credenciais até a emissão do token JWT.
+
+```mermaid
+flowchart TD
+    A([Início]) --> B[Receber e-mail e senha]
+    B --> C[Localizar usuário pelo e-mail]
+    C --> D{Usuário encontrado?}
+
+    D -- Não --> E[Retornar erro 401]
+    D -- Sim --> F[Comparar senha com hash BCrypt]
+
+    F --> G{Senha válida?}
+    G -- Não --> E
+    G -- Sim --> H[Gerar token JWT]
+
+    H --> I[Incluir ID e perfil no token]
+    I --> J[Retornar token Bearer]
+    J --> K([Fim])
+
+    E --> K
+```
+
+## 4. Diagrama do banco de dados
+
+Representação lógica das duas entidades principais utilizadas pela aplicação.
+
+```mermaid
+erDiagram
+    ALUNOS {
+        BIGINT id PK
+        STRING nome
+        INTEGER idade
+        STRING ra UK
+    }
+
+    USUARIOS {
+        BIGINT id PK
+        STRING nome
+        STRING email UK
+        STRING senha
+        STRING perfil
+    }
+```
+
+---
+
+# Configuração e execução
+
+## Pré-requisitos
+
+- Java 21 ou superior.
+- PostgreSQL instalado.
+- Maven (ou utilização do Maven Wrapper incluído no projeto).
+
+## Banco de dados
+
+Crie um banco de dados chamado `aula-sb` no PostgreSQL.
+
+Configure as credenciais por meio de variáveis de ambiente.
+
+No arquivo `application.properties`, a conexão utiliza as variáveis:
+
+```properties
+spring.datasource.url=jdbc:postgresql://localhost:5432/aula-sb
+spring.datasource.username=postgres
+spring.datasource.password=${DB_PASSWORD}
+
+jwt.secret=${JWT_SECRET}
+```
+
+Configure as seguintes variáveis de ambiente:
+
+- `DB_PASSWORD`: senha de acesso ao PostgreSQL.
+- `JWT_SECRET`: chave secreta utilizada para assinar os tokens JWT. Deve ser uma chave Base64 com pelo menos 256 bits.
+
+**Importante:** não compartilhe senhas, tokens ou chaves secretas no repositório. As credenciais devem permanecer nas variáveis de ambiente ou na configuração local de execução da IDE.
+
+## Executar a aplicação
+
+No Windows, utilize o terminal na pasta do projeto:
+
+```powershell
+.\mvnw.cmd spring-boot:run
+```
+
+A API ficará disponível em:
+
+`http://localhost:8080`
+
+## Testes da API
+
+Os testes foram realizados utilizando Postman e Swagger, verificando cenários de sucesso e falha.
+
+Entre os cenários testados estão:
+
+- Cadastro de aluno com dados válidos.
+- Envio de campos inválidos.
+- Tentativa de cadastro com RA duplicado.
+- Envio de JSON malformado.
+- Consulta de recursos inexistentes.
+- Paginação e ordenação de alunos.
+- Aplicação dos filtros por nome e idade.
+- Cadastro de usuário.
+- Login com geração de token JWT.
+- Verificação do hash BCrypt armazenado no banco de dados.
+- Acesso ao endpoint `/perfil` com token válido.
+- Tentativa de exclusão de usuário com perfil COMUM, retornando `403 Forbidden`.
+- Exclusão de usuário com perfil ADMIN, retornando `204 No Content`.
+- Autenticação Bearer JWT diretamente pelo Swagger.
+
+---
+
+**Atividade:** Desenvolvimento de APIs e Backend — Semanas 05, 06 e 07  
+**Temas:** Validação e tratamento de erros; paginação, filtros e ordenação; autenticação JWT, autorização por perfil e documentação de APIs.
