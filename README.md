@@ -1,3 +1,14 @@
+## 🚀 API em produção
+
+**Deploy:** https://desenvolvimento-apis-backend-production.up.railway.app
+
+**Swagger UI:** https://desenvolvimento-apis-backend-production.up.railway.app/swagger-ui/index.html
+
+**Especificação OpenAPI:** https://desenvolvimento-apis-backend-production.up.railway.app/v3/api-docs
+
+**Hospedagem:** Railway  
+**Banco de dados:** PostgreSQL hospedado no Railway
+
 # API de Gerenciamento de Alunos — Semanas 05, 06 e 07
 
 Projeto acadêmico desenvolvido em Java com Spring Boot para gerenciamento de alunos, evoluindo com recursos de validação, tratamento de exceções, paginação, autenticação JWT e controle de acesso por perfil.
@@ -449,3 +460,89 @@ Entre os cenários testados estão:
 
 **Atividade:** Desenvolvimento de APIs e Backend — Semanas 05, 06 e 07  
 **Temas:** Validação e tratamento de erros; paginação, filtros e ordenação; autenticação JWT, autorização por perfil e documentação de APIs.
+
+---
+
+# Semana 08 — Conclusão, Testes e Deploy
+
+## Revisão final do projeto
+
+Foram integradas as funcionalidades desenvolvidas ao longo do semestre:
+
+- CRUD de alunos.
+- Validação de dados e tratamento global de exceções.
+- Paginação, filtros, ordenação e metadados.
+- Autenticação e autorização utilizando JWT.
+- Criptografia de senhas com BCrypt.
+- Controle de acesso por perfil COMUM e ADMIN.
+- Documentação interativa com Swagger.
+- Configuração de variáveis de ambiente para proteger credenciais.
+
+## Testes automatizados
+
+Foi criada uma coleção de testes no Postman, exportada em formato JSON e disponibilizada na pasta `docs`.
+
+A coleção contém verificações automáticas dos principais fluxos da API, com **9 testes aprovados e nenhuma falha** na execução completa.
+
+| Cenário | Resultado esperado |
+|---|---:|
+| Cadastro de usuário | 201 |
+| Login e geração de JWT | 200 |
+| Acesso ao perfil autenticado | 200 |
+| Acesso sem token | 401 |
+| Exclusão com perfil COMUM | 403 |
+| Cadastro com dados inválidos | 400 |
+| Consulta de aluno inexistente | 404 |
+
+## Evidências
+
+As capturas de tela e a coleção de testes estão disponíveis em:
+
+- `docs/` — coleção exportada do Postman.
+- `docs/evidencias/execucao-completa-postman.png` — execução completa com 9 testes aprovados.
+- `docs/evidencias/404-producao.png` — demonstração do erro 404 em produção.
+
+## Deploy em nuvem
+
+A aplicação foi publicada utilizando Railway, com um serviço Spring Boot e um banco de dados PostgreSQL hospedado na própria plataforma.
+
+A aplicação utiliza variáveis de ambiente para configuração das credenciais do banco de dados e da chave secreta JWT.
+
+O Swagger também está disponível publicamente, permitindo consultar e testar os endpoints da API em produção.
+
+**URL da API:**
+
+https://desenvolvimento-apis-backend-production.up.railway.app
+
+**Documentação Swagger:**
+
+https://desenvolvimento-apis-backend-production.up.railway.app/swagger-ui/index.html
+
+## Testes realizados em produção
+
+Foram realizados testes diretamente na API hospedada na nuvem, confirmando o funcionamento dos seguintes cenários:
+
+- Cadastro de usuário no PostgreSQL hospedado.
+- Autenticação e geração de JWT.
+- Acesso à rota protegida `/perfil`.
+- Bloqueio de acesso sem autenticação.
+- Restrição de operações administrativas para usuários COMUM.
+- Validação de dados inválidos.
+- Tratamento de consulta a aluno inexistente.
+
+Todos os sete cenários apresentaram os códigos HTTP esperados.
+
+## Reflexão final
+
+### Qual a diferença entre "funciona na minha máquina" e "está pronto para produção"? Por que a tríade Documentação (Swagger), Testes (Coleções/QA) e Deploy (Nuvem) é o que separa um projeto de estudante de um projeto profissional?
+
+Uma aplicação funcionar na máquina do desenvolvedor não significa que esteja preparada para produção. No ambiente local, normalmente existe um cenário controlado, com configurações conhecidas e acesso direto aos recursos necessários. Em produção, existem variáveis de rede, configurações de infraestrutura, segurança, concorrência e disponibilidade que precisam ser consideradas.
+
+A documentação com Swagger facilita a comunicação e permite que outros desenvolvedores conheçam e utilizem os recursos da API. Os testes demonstram, por meio de resultados reproduzíveis, que os principais fluxos funcionam e que situações de erro são tratadas corretamente. Já o deploy em nuvem comprova que a aplicação consegue executar fora do ambiente de desenvolvimento e disponibilizar seus serviços para acesso externo.
+
+Esses três elementos se complementam: a documentação explica como utilizar o sistema, os testes verificam sua confiabilidade e o deploy demonstra seu funcionamento em um ambiente real. Assim, o desenvolvimento deixa de ser apenas a implementação de funcionalidades e passa a contemplar também qualidade, segurança, disponibilidade e manutenção do software.
+
+---
+
+**Atividade:** Desenvolvimento de APIs e Backend — Semana 08  
+**Tema:** Conclusão, testes, documentação e deploy de uma API REST.
