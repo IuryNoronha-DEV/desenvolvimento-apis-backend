@@ -1,4 +1,3 @@
-
 package br.com.techx.aula_sb.controller;
 
 import br.com.techx.aula_sb.dto.AlunoRequest;
@@ -13,10 +12,12 @@ import org.springframework.data.domain.Sort;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
+import io.swagger.v3.oas.annotations.security.SecurityRequirement;
 
 import java.util.LinkedHashMap;
 import java.util.Map;
 
+@SecurityRequirement(name = "bearerAuth")
 @RestController
 @RequestMapping("/alunos")
 public class AlunoController {
@@ -48,7 +49,7 @@ public class AlunoController {
             throw new IllegalArgumentException("A idade mínima não pode ser maior que a máxima.");
         }
 
-        if (minAge != null && minAge < 0 || maxAge != null && maxAge < 0) {
+        if ((minAge != null && minAge < 0) || (maxAge != null && maxAge < 0)) {
             throw new IllegalArgumentException("As idades não podem ser negativas.");
         }
 
@@ -76,20 +77,25 @@ public class AlunoController {
         if (nome != null && !nome.isBlank()) {
             baseUrl += "&nome=" + nome;
         }
+
         if (minAge != null) {
             baseUrl += "&minAge=" + minAge;
         }
+
         if (maxAge != null) {
             baseUrl += "&maxAge=" + maxAge;
         }
 
         meta.put("first", baseUrl.replace("page=" + page, "page=0"));
+
         meta.put("prev", resultado.hasPrevious()
                 ? baseUrl.replace("page=" + page, "page=" + (page - 1))
                 : null);
+
         meta.put("next", resultado.hasNext()
                 ? baseUrl.replace("page=" + page, "page=" + (page + 1))
                 : null);
+
         meta.put("last", baseUrl.replace(
                 "page=" + page,
                 "page=" + Math.max(resultado.getTotalPages() - 1, 0)));
@@ -104,7 +110,9 @@ public class AlunoController {
     @PostMapping
     public ResponseEntity<AlunoResponse> create(
             @Valid @RequestBody AlunoRequest request) {
+
         AlunoResponse response = alunoService.create(request);
+
         return ResponseEntity.status(HttpStatus.CREATED).body(response);
     }
 
@@ -117,13 +125,16 @@ public class AlunoController {
     public ResponseEntity<Void> update(
             @PathVariable Long id,
             @Valid @RequestBody AlunoRequest request) {
+
         alunoService.update(id, request);
+
         return ResponseEntity.noContent().build();
     }
 
     @DeleteMapping("/{id}")
     public ResponseEntity<Void> delete(@PathVariable Long id) {
         alunoService.deleteById(id);
+
         return ResponseEntity.noContent().build();
     }
 }
