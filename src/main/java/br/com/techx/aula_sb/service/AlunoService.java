@@ -9,6 +9,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
+import br.com.techx.aula_sb.exception.AlunoNotFoundException;
 
 @Service
 public class AlunoService {
@@ -45,7 +46,7 @@ public class AlunoService {
 
     public AlunoResponse findById(Long id) {
         Aluno aluno = alunoRepository.findById(id)
-                .orElseThrow(() -> new RuntimeException("Aluno não encontrado"));
+                .orElseThrow(() -> new AlunoNotFoundException("Aluno não encontrado"));
 
         return toResponse(aluno);
     }
